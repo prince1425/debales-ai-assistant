@@ -17,9 +17,12 @@ export async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> 
     /* non-json */
   }
   if (!res.ok) {
-    const msg =
-      (json && typeof json === "object" && "error" in json && String((json as { error: unknown }).error)) ||
-      `HTTP ${res.status}`;
+    let msg: string = `HTTP ${res.status}`;
+    if (json && typeof json === "object" && "error" in json) {
+      const err = (json as { error: unknown }).error;
+      if (typeof err === "string" && err.length > 0) msg = err;
+      else if (err != null) msg = String(err);
+    }
     throw new HttpError(res.status, msg);
   }
   return json as T;
